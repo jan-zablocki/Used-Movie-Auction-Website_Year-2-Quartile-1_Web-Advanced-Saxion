@@ -1,0 +1,174 @@
+### PUT an updated role to a user by their ID
+
+< {%
+//Login in as admin and store the bearer token globally
+%}
+
+PUT {{protocol}}{{host}}:{{port}}/api/v1/roles/1
+Content-Type: application/json
+
+{
+  "role": "admin"
+}
+
+> {%
+    client.test(
+        "Role added",
+        function () {
+            client.assert(response.status === 200, "Response status is not 200, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT an updated role to a use by their ID when they already have the roles
+PUT {{protocol}}{{host}}:{{port}}/api/v1/roles/1
+Content-Type: application/json
+
+{
+  "role": "admin"
+}
+
+> {%
+    client.test(
+        "User already has the role",
+        function () {
+            client.assert(response.status === 409, "Response status is not 409, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT an updated role to a user by their invalid ID
+PUT {{protocol}}{{host}}:{{port}}/api/v1/roles/ada
+Content-Type: application/json
+
+{
+  "role": "admin"
+}
+
+> {%
+    client.test(
+        "Invalid user ID",
+        function () {
+            client.assert(response.status === 404, "Response status is not 404, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT an updated role to a user by their non-existing ID
+PUT {{protocol}}{{host}}:{{port}}/api/v1/roles/-1
+Content-Type: application/json
+
+{
+  "role": "admin"
+}
+
+> {%
+    client.test(
+        "Invalid user ID",
+        function () {
+            client.assert(response.status === 404, "Response status is not 404, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT an updated role to a user by their ID with a non existing role
+PUT {{protocol}}{{host}}:{{port}}/api/v1/roles/1
+Content-Type: application/json
+
+{
+  "role": "papa-admin"
+}
+
+> {%
+    client.test(
+        "Role not found",
+        function () {
+            client.assert(response.status === 404, "Response status is not 404, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT an updated role to a user by their ID with invalid JSON
+PUT {{protocol}}{{host}}:{{port}}/api/v1/roles/1
+Content-Type: application/json
+
+{
+  ,,,role: admin,,,
+}
+
+> {%
+    client.test(
+        "Invalid JSON",
+        function () {
+            client.assert(response.status === 400, "Response status is not 400, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT an updated role to a user by their ID with invalid bearer token
+PUT {{protocol}}{{host}}:{{port}}/api/v1/roles/1
+Content-Type: application/json
+
+{
+  "role": "admin"
+}
+
+> {%
+    client.test(
+        "User is not logged in (Due to invalid bearer token)",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT an updated role to a user by their ID without being logged in
+PUT {{protocol}}{{host}}:{{port}}/api/v1/roles/1
+Content-Type: application/json
+
+{
+  "role": "admin"
+}
+
+> {%
+    client.test(
+        "User is not logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT an updated role to a user by their ID as a non admin user
+PUT {{protocol}}{{host}}:{{port}}/api/v1/roles/1
+Content-Type: application/json
+
+{
+  "role": "admin"
+}
+
+> {%
+    client.test(
+        "Non Admin user is disallowed to perform this action",
+        function () {
+            client.assert(response.status === 403, "Response status is not 403, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT an updated role to the same user as the changes are made from
+PUT {{protocol}}{{host}}:{{port}}/api/v1/roles/1
+Content-Type: application/json
+
+{
+  "role": "admin"
+}
+
+> {%
+    client.test(
+        "User is not allowed to edit their own role",
+        function () {
+            client.assert(response.status === 409, "Response status is not 409, instead it is " + response.status)
+        }
+    )
+%}

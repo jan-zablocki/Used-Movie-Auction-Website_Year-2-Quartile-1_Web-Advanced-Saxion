@@ -1,0 +1,215 @@
+### GET bids that a user has placed
+GET {{protocol}}{{host}}:{{port}}/api/v1/bids/user
+
+> {%
+    client.test(
+        "List of user bids",
+        function () {
+            client.assert(response.status === 200, "Response status is not 200, instead it is " + response.status)
+        }
+    )
+%}
+
+### GET bids that a user has placed with an invalid bearer token
+GET {{protocol}}{{host}}:{{port}}/api/v1/bids/user
+
+> {%
+    client.test(
+        "User is not logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### GET bids that a user has placed while not logged in
+GET {{protocol}}{{host}}:{{port}}/api/v1/bids/user
+
+> {%
+    client.test(
+        "User is not logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### GET all bids for an auction by ID
+GET {{protocol}}{{host}}:{{port}}/api/v1/bids/auctions/1
+
+> {%
+    client.test(
+        "List of bids",
+        function () {
+            client.assert(response.status === 200, "Response status is not 200, instead it is " + response.status)
+        }
+    )
+%}
+
+### GET all bids for an auction by non-existing ID
+GET {{protocol}}{{host}}:{{port}}/api/v1/bids/auctions/-1
+
+> {%
+    client.test(
+        "Auction ID not found",
+        function () {
+            client.assert(response.status === 404, "Response status is not 404, instead it is " + response.status)
+        }
+    )
+%}
+
+### GET all bids for an auction by invalid ID
+GET {{protocol}}{{host}}:{{port}}/api/v1/bids/auctions/ada
+
+> {%
+    client.test(
+        "Auction ID not found",
+        function () {
+            client.assert(response.status === 404, "Response status is not 404, instead it is " + response.status)
+        }
+    )
+%}
+
+### GET all bids for an auction by ID with an invalid bearer token
+GET {{protocol}}{{host}}:{{port}}/api/v1/bids/auctions/1
+
+> {%
+    client.test(
+        "User is not logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### GET all bids for an auction by ID while not logged in
+GET {{protocol}}{{host}}:{{port}}/api/v1/bids/auctions/1
+
+> {%
+    client.test(
+        "User is not logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new bid for an auction by ID
+POST {{protocol}}{{host}}:{{port}}/api/v1/bids/auctions/1
+Content-Type: application/json
+
+{
+  "price": 12000
+}
+
+> {%
+    client.test(
+        "Bid placed",
+        function () {
+            client.assert(response.status === 400, "Response status is not 400, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new bid for an auction by invalid ID
+POST {{protocol}}{{host}}:{{port}}/api/v1/bids/auctions/ada
+Content-Type: application/json
+
+{
+  "price": 12000
+}
+
+> {%
+    client.test(
+        "Auction ID not found",
+        function () {
+            client.assert(response.status === 404, "Response status is not 404, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new bid for an auction by non-existing ID
+POST {{protocol}}{{host}}:{{port}}/api/v1/bids/auctions/-1
+Content-Type: application/json
+
+{
+  "price": 12000
+}
+
+> {%
+    client.test(
+        "Auction ID not found",
+        function () {
+            client.assert(response.status === 404, "Response status is not 404, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new bid for an auction by ID with an smaller bid then the last one
+POST {{protocol}}{{host}}:{{port}}/api/v1/bids/auctions/1
+Content-Type: application/json
+
+{
+  "price": 0.01
+}
+
+> {%
+    client.test(
+        "Invalid bid size",
+        function () {
+            client.assert(response.status === 400, "Response status is not 400, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new bid for an auction by ID with an invalid price
+POST {{protocol}}{{host}}:{{port}}/api/v1/bids/auctions/1
+Content-Type: application/json
+
+{
+  "price": -69420
+}
+
+> {%
+    client.test(
+        "Invalid bid size",
+        function () {
+            client.assert(response.status === 400, "Response status is not 400, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new bid for an auction by ID with an invalid bearer token
+POST {{protocol}}{{host}}:{{port}}/api/v1/bids/auctions/1
+Content-Type: application/json
+
+{
+  "price": 12000
+}
+
+> {%
+    client.test(
+        "User is not logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new bid for an auction by ID when not logged in
+POST {{protocol}}{{host}}:{{port}}/api/v1/bids/auctions/1
+Content-Type: application/json
+
+{
+  "price": 12000
+}
+
+> {%
+    client.test(
+        "User is not logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+

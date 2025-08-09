@@ -1,0 +1,207 @@
+### POST a new login bearer token
+POST {{protocol}}{{host}}:{{port}}/api/v1/authentication/login
+Content-Type: application/json
+
+{
+  "username": {{admin-username}},
+  "password": {{admin-password}}
+}
+
+> {%
+    client.test(
+        "Returns new token",
+        function () {
+            client.assert(response.status === 201, "Response status is not 201, instead it is " + response.status)
+        }
+    )
+    //Validate if a token is returned
+%}
+
+### POST a new login bearer token with incorrect password
+POST {{protocol}}{{host}}:{{port}}/api/v1/authentication/login
+Content-Type: application/json
+
+{
+  "username": {{admin-username}},
+  "password": "wrongPassword"
+}
+
+> {%
+    client.test(
+        "Invalid password same response as wrong username)",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new login bearer token with incorrect username
+POST {{protocol}}{{host}}:{{port}}/api/v1/authentication/login
+Content-Type: application/json
+
+{
+  "username": "not-existing-username",
+  "password": {{admin-password}}
+}
+
+> {%
+    client.test(
+        "Invalid username (same response as wrong password)",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new login bearer token with invalid JSON
+POST {{protocol}}{{host}}:{{port}}/api/v1/authentication/login
+Content-Type: application/json
+
+{
+,,,,,,,,,,,,,,
+,invalidjason,
+,,,,,,,,,,,,,,
+}
+
+> {%
+    client.test(
+        "Invalid json",
+        function () {
+            client.assert(response.status === 400, "Response status is not 400, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new user to the user base
+POST {{protocol}}{{host}}:{{port}}/api/v1/authentication/registration
+Content-Type: application/json
+
+{
+  "username": "newUser",
+  "email": "newUser@saxion.nl",
+  "password": "newUserPassword1"
+}
+
+> {%
+    client.test(
+        "New user has been added",
+        function () {
+            client.assert(response.status === 201, "Response status is not 201, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new user to the user base with an invalid email
+POST {{protocol}}{{host}}:{{port}}/api/v1/authentication/registration
+Content-Type: application/json
+
+{
+  "username": "newUser",
+  "email": "new@User@saxion.nl",
+  "password": "newUserPassword1"
+}
+
+> {%
+    client.test(
+        "Invalid e-mail address",
+        function () {
+            client.assert(response.status === 400, "Response status is not 400, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new user to the user base with an invalid username
+POST {{protocol}}{{host}}:{{port}}/api/v1/authentication/registrationContent-Type: application/json
+Content-Type: application/json
+
+{
+  "username": "newUser/",
+  "email": "newUser@saxion.nl",
+  "password": "newUserPassword1"
+}
+
+> {%
+    client.test(
+        "Invalid Username",
+        function () {
+            client.assert(response.status === 400, "Response status is not 400, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new user to the user base with an invalid password
+POST {{protocol}}{{host}}:{{port}}/api/v1/authentication/registration
+Content-Type: application/json
+
+{
+  "username": "newUser",
+  "email": "newUser@saxion.nl",
+  "password": "E"
+}
+
+> {%
+    client.test(
+        "Invalid Password",
+        function () {
+            client.assert(response.status === 400, "Response status is not 400, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new user to the user base with an invalid JSON
+POST {{protocol}}{{host}}:{{port}}/api/v1/authentication/registration
+
+Content-Type: application/json
+
+{
+  dsjhbkdjfglkjfghsfdjgfdskljbdf,
+  fdasfasfasfasdfads:fasf
+}
+
+> {%
+    client.test(
+        "Invalid JSON",
+        function () {
+            client.assert(response.status === 400, "Response status is not 400, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new user to the user base with an already taken e-mail
+POST {{protocol}}{{host}}:{{port}}/api/v1/authentication/registration
+Content-Type: application/json
+
+{
+  "username": "newUser",
+  "email": "admin@admin.nl",
+  "password": "newUserPassword1"
+}
+
+> {%
+    client.test(
+        "Email already used",
+        function () {
+            client.assert(response.status === 409, "Response status is not 409, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new user to the user base with an alrady used username
+POST {{protocol}}{{host}}:{{port}}/api/v1/authentication/registration
+
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "email": "newUser@saxion.nl",
+  "password": "newUserPassword1"
+}
+
+> {%
+    client.test(
+        "Username is already taken",
+        function () {
+            client.assert(response.status === 409, "Response status is not 409, instead it is " + response.status)
+        }
+    )
+%}

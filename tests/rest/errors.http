@@ -1,0 +1,11 @@
+### GET a non exiting call
+GET {{protocol}}{{host}}:{{port}}/api/v1/does-not-exist
+
+> {%
+client.test(
+    "Generic Error for a non existing API end point",
+    function () {
+        client.assert(response.status === 404, "Response status is not 449, instead it is " + response.status)
+    }
+)
+ %}

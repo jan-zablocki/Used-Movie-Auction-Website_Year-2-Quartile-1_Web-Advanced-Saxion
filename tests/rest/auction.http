@@ -1,0 +1,518 @@
+### GET all auctions from the server
+< {%
+//Login in here
+ %}
+
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions
+
+> {%
+client.test(
+    "Returns list of auctions",
+    function () {
+        client.assert(response.status === 200, "Response status is not 200")
+    }
+)
+%}
+
+### GET all auctions with a specific keyword
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions?name=kingsman
+
+> {%
+    client.test(
+        "Returns list of auctions with keyword 'kingsman'",
+        function () {
+            client.assert(response.status === 200, "Response status is not 200")
+        }
+    )
+%}
+
+### GET all auctions below a certain price point
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions?lowestPrice=10
+
+> {%
+    client.test(
+        "Returns list of auctions with items in price above 10",
+        function () {
+            client.assert(response.status === 200, "Response status is not 200")
+        }
+    )
+%}
+
+### GET all auctions above a certain price point
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions?highestPrice=25
+
+> {%
+    client.test(
+        "Returns list of auctions with items no more expensive than 25",
+        function () {
+            client.assert(response.status === 200, "Response status is not 200")
+        }
+    )
+%}
+
+### GET all auctions from certain category
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions?category=blu-ray
+
+> {%
+    client.test(
+        "Returns list of auctions that are in the blu-ray category",
+        function () {
+            client.assert(response.status === 200, "Response status is not 200")
+        }
+    )
+%}
+
+### GET all auctions sorted by year in desending order
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions?sort=year&order=des
+
+> {%
+    client.test(
+        "Returns list of auctions that are in descending order by year",
+        function () {
+            client.assert(response.status === 200, "Response status is not 200")
+        }
+    )
+%}
+
+### GET all auctions sorted by price in ascending order
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions?sort=price&order=asc
+
+> {%
+    client.test(
+        "Returns list of auctions that are in ascending order by price",
+        function () {
+            client.assert(response.status === 200, "Response status is not 200")
+        }
+    )
+%}
+
+### GET all auctions when given empty an empty parameter
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions?name=
+
+> {%
+client.test(
+    "Invalid query parameter",
+    function () {
+        client.assert(response.status === 400, "Response status is not 200")
+    }
+)
+%}
+
+### GET all auctions when user is not logged in
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions
+
+> {%
+    client.test(
+        "User is not logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### GET all auctions when provided invalid user token
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions
+
+> {%
+    client.test(
+        "User is not logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### GET an auction by ID
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions/1
+
+> {%
+    client.test(
+        "Returns an auction",
+        function () {
+            client.assert(response.status === 200, "Response status is not 200, instead it is " + response.status)
+        }
+    )
+%}
+
+### GET an auction by invalid
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions/ada
+
+> {%
+    client.test(
+        "Auction ID not found",
+        function () {
+            client.assert(response.status === 404, "Response status is not 404, instead it is " + response.status)
+        }
+    )
+%}
+
+### GET an auction by non-existing ID
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions/-1
+
+> {%
+    client.test(
+        "Auction ID not found",
+        function () {
+            client.assert(response.status === 404, "Response status is not 404, instead it is " + response.status)
+        }
+    )
+%}
+
+### GET an auction by ID without being logged in
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions/1
+
+> {%
+    client.test(
+        "User is not logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### GET an auction by ID with invalid user token
+GET {{protocol}}{{host}}:{{port}}/api/v1/auctions/1
+
+> {%
+    client.test(
+        "User is not logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new auction
+POST {{protocol}}{{host}}:{{port}}/api/v1/auctions
+Content-Type: application/json
+
+{
+  "name": "Miś",
+  "year": 1981,
+  "category": "blu-ray",
+  "price": 10.5,
+  "endDate": "2024-09-30T12:00:00Z"
+}
+
+> {%
+    client.test(
+        "Creates a new auctions",
+        function () {
+            client.assert(response.status === 201, "Response status is not 201, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new auction with invalid input data
+POST {{protocol}}{{host}}:{{port}}/api/v1/auctions
+Content-Type: application/json
+
+{
+  "name": "Miś",
+  "year": 1981,
+  "category": 10.5,
+  "price": "blu-ray",
+  "endDate": "2024-09-30T12:00:00Z"
+}
+
+> {%
+    client.test(
+        "One of the auction parameters is invalid",
+        function () {
+            client.assert(response.status === 400, "Response status is not 400, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new auction with invalid user permissions (is not admin)
+POST {{protocol}}{{host}}:{{port}}/api/v1/auctions
+Content-Type: application/json
+
+{
+  "name": "Miś",
+  "year": 1981,
+  "category": "blu-ray",
+  "price": 10.5,
+  "endDate": "2024-09-30T12:00:00Z"
+}
+
+> {%
+    client.test(
+        "Non Admin user is disallowed to perform this action",
+        function () {
+            client.assert(response.status === 403, "Response status is not 403, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new acution without being logged in
+POST {{protocol}}{{host}}:{{port}}/api/v1/auctions
+Content-Type: application/json
+
+{
+  "name": "Miś",
+  "year": 1981,
+  "category": "blu-ray",
+  "price": 10.5,
+  "endDate": "2024-09-30T12:00:00Z"
+}
+
+> {%
+    client.test(
+        "User needs to be logged in to perform this action",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new acution with invalid user token
+POST {{protocol}}{{host}}:{{port}}/api/v1/auctions
+Content-Type: application/json
+
+{
+  "name": "Miś",
+  "year": 1981,
+  "category": "blu-ray",
+  "price": 10.5,
+  "endDate": "2024-09-30T12:00:00Z"
+}
+
+> {%
+    client.test(
+        "User needs to be logged in to perform this action",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### POST a new auction with invalid JSON
+POST {{protocol}}{{host}}:{{port}}/api/v1/auctions
+Content-Type: application/json
+
+{
+  "name": "Miś",
+  "year": 1981,
+  "category": "blu-ray,
+  "price": 10.5,
+  "endDate": "2024-09-30T12:00:00Z"
+}
+
+> {%
+    client.test(
+        "Invalid JSON",
+        function () {
+            client.assert(response.status === 400, "Response status is not 400, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT new data to an existing auction by ID
+PUT {{protocol}}{{host}}:{{port}}/api/v1/auctions/1
+Content-Type: application/json
+
+{
+  "category": "vhs"
+}
+
+> {%
+    client.test(
+        "Auction updated",
+        function () {
+            client.assert(response.status === 400, "Response status is not 400, instead it is " + response.status)
+        }
+    )
+%}
+
+
+### PUT new data to an exsiting auction by invalid ID
+PUT {{protocol}}{{host}}:{{port}}/api/v1/auctions/ada
+Content-Type: application/json
+
+{
+  "category": "vhs"
+}
+
+> {%
+    client.test(
+        "Auction ID not found",
+        function () {
+            client.assert(response.status === 404, "Response status is not 404, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT new data to an existing auciton by non-existing ID
+PUT {{protocol}}{{host}}:{{port}}/api/v1/auctions/-1
+Content-Type: application/json
+
+{
+  "category": "vhs"
+}
+
+> {%
+    client.test(
+        "Auction ID not found",
+        function () {
+            client.assert(response.status === 404, "Response status is not 404, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT new data to an existing auction by ID with invalid JSON
+PUT {{protocol}}{{host}}:{{port}}/api/v1/auctions/1
+Content-Type: application/json
+
+{
+  "category": "vhs
+}
+
+> {%
+    client.test(
+        "Invalid JSON",
+        function () {
+            client.assert(response.status === 400, "Response status is not 400, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT new data to an exisitng auction by ID with invalid data
+PUT {{protocol}}{{host}}:{{port}}/api/v1/auctions/1
+Content-Type: application/json
+
+{
+  "year": "vhs"
+}
+
+> {%
+    client.test(
+        "One of the updated query parameters is invalid",
+        function () {
+            client.assert(response.status === 400, "Response status is not 400, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT new data to an existing auction by ID as a non-admin user
+PUT {{protocol}}{{host}}:{{port}}/api/v1/auctions/1
+Content-Type: application/json
+
+{
+  "category": "vhs"
+}
+
+> {%
+    client.test(
+        "Non Admin user is disallowed to perform this action",
+        function () {
+            client.assert(response.status === 403, "Response status is not 403, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT new data to an exisitng auction by ID when not logged in
+PUT {{protocol}}{{host}}:{{port}}/api/v1/auctions/1
+Content-Type: application/json
+
+{
+  "category": "vhs"
+}
+
+> {%
+    client.test(
+        "The user is not logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### PUT new data to an exisitng auction by ID with invalid user token
+PUT {{protocol}}{{host}}:{{port}}/api/v1/auctions/1
+Content-Type: application/json
+
+{
+  "category": "vhs"
+}
+
+> {%
+    client.test(
+        "The user is not logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### DELETE existing auction by ID
+DELETE {{protocol}}{{host}}:{{port}}/api/v1/auctions/1
+
+> {%
+    client.test(
+        "Removed an auctions",
+        function () {
+            client.assert(response.status === 200, "Response status is not 200, instead it is " + response.status)
+        }
+    )
+%}
+
+### DELETE existing auction by invalid ID
+DELETE {{protocol}}{{host}}:{{port}}/api/v1/auctions/ada
+
+> {%
+    client.test(
+        "Auction not found",
+        function () {
+            client.assert(response.status === 404, "Response status is not 404, instead it is " + response.status)
+        }
+    )
+%}
+
+### DELETE exisitng auction by non existing ID
+DELETE {{protocol}}{{host}}:{{port}}/api/v1/auctions/-1
+
+> {%
+    client.test(
+        "Auction not found",
+        function () {
+            client.assert(response.status === 404, "Response status is not 404, instead it is " + response.status)
+        }
+    )
+%}
+
+### DELETE existing auction by ID as a non-admin user
+DELETE {{protocol}}{{host}}:{{port}}/api/v1/auctions/1
+
+> {%
+    client.test(
+        "Non Admin user is disallowed to perform this action",
+        function () {
+            client.assert(response.status === 403, "Response status is not 403, instead it is " + response.status)
+        }
+    )
+%}
+
+### DELETE existing auction by ID when not logged in
+DELETE {{protocol}}{{host}}:{{port}}/api/v1/auctions/1
+
+> {%
+    client.test(
+        "User needs to be logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
+
+### DELETE existing auction by ID with invalid user token
+DELETE {{protocol}}{{host}}:{{port}}/api/v1/auctions/1
+
+> {%
+    client.test(
+        "User needs to be logged in",
+        function () {
+            client.assert(response.status === 401, "Response status is not 401, instead it is " + response.status)
+        }
+    )
+%}
